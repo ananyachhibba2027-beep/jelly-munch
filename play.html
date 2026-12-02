@@ -237,6 +237,9 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
 .lbs .st{color:#F5B800;-webkit-text-stroke:1px var(--ink)}
 .lbchip{background:var(--lemon)}
 .acctlink{font-size:15px}
+.teabtn{background:#FFF6C9;border:3px solid var(--ink);border-radius:999px;box-shadow:0 4px 0 var(--ink);padding:6px 16px;font:800 15px var(--body);color:var(--ink);cursor:pointer}
+.teabtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.teachip{background:#E9FFF6;cursor:pointer;font:800 14px var(--body);color:var(--ink)}
 .rtstars{display:flex;gap:6px;justify-content:center}
 .rtstars button{background:none;border:0;cursor:pointer;font-size:46px;line-height:1;padding:0 2px;color:#E4DCEF;-webkit-text-stroke:2.5px var(--ink);transition:transform .12s,color .12s}
 .rtstars button.on{color:#FFC93C}.rtstars button:hover{transform:scale(1.12)}.rtstars button:active{transform:scale(.92)}
@@ -372,6 +375,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
     </div>
     <button class="link acctlink" id="btnAccount">💾 Sign in to save your progress</button>
     <button class="link acctlink" id="btnRate">⭐ Rate &amp; review Jelly Munch</button>
+    <button class="teabtn" id="btnTea">🧋 Enjoying it? Buy me an iced tea · ₹49</button>
     <p class="hint">Arrow keys or WASD on a keyboard. Swipe or use the pad on a phone.</p>
     <p class="hint legal"><a href="/privacy.html">Privacy policy</a></p>
   </div>
@@ -589,6 +593,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
     <span class="chip lbchip" id="wnRank" hidden></span>
     <button class="chip savechip" id="wnSave" hidden>💾 Sign in to keep your progress on every device →</button>
     <button class="chip ratechip" id="wnRate" hidden>⭐ Enjoying it? Rate Jelly Munch →</button>
+    <button class="chip teachip" id="wnTea" hidden>🧋 Loving it? Buy me an iced tea →</button>
     <p class="hint" id="wnHint"></p>
     <button class="btn alt" id="wnWish" hidden>Send Diwali wishes 🪔</button>
     <button class="btn" id="btnNext">Next level</button>
@@ -1743,6 +1748,9 @@ async function handlePaymentReturn(){
       if (j.ok) {
         if (S.paidIds.includes(id)) return;
         S.paidIds.push(id);
+        if (j.item === "tea") { S.tipped = (S.tipped || 0) + 1; save(); SFX.coin(); confettiBurst();
+          if (typeof posthog !== "undefined" && posthog.capture) posthog.capture("tip_paid");
+          toast("Thank you so much! 🧋 You just made my day. – Ananya", 7000); return; }
         if (j.plus) S.plus = true;
         syncLives();
         if (j.refill) { S.lives = Math.max(S.lives, maxLives()); S.livesAt = Date.now(); S.livesUpd = Date.now(); }
@@ -1891,6 +1899,8 @@ function showWin(){
   lbAfterWin();
   $("#wnSave").hidden = !!authUser || !(g.i === 2 || g.i === 8 || g.i === 14);
   $("#wnRate").hidden = S.rated || cleared() < 3 || !$("#wnSave").hidden;
+  // iced tea ask: on every 3rd win once they've cleared a few levels, when nothing else is being asked
+  $("#wnTea").hidden = !$("#wnRate").hidden || !$("#wnSave").hidden || cleared() < 4 || (cleared() % 3 !== 0);
   const rw = $("#wnReward");
   rw.hidden = !g.newSkins.length;
   if (g.newSkins.length) rw.textContent = `New skin unlocked: ${g.newSkins.map(k=>k.name).join(", ")}! Pick it from Jelly skins on Home.`;
@@ -2164,6 +2174,9 @@ $("#rtForm").addEventListener("submit", async e => {
 });
 $("#rtLater").addEventListener("click", () => { SFX.click(); leaveRate(); });
 $("#btnRate").addEventListener("click", () => { SFX.click(); showRate(null); });
+const buyTea = btn => { if (typeof posthog !== "undefined" && posthog.capture) posthog.capture("tip_click"); startCheckout("tea", btn, null); };
+$("#btnTea").addEventListener("click", e => buyTea(e.currentTarget));
+$("#wnTea").addEventListener("click", e => buyTea(e.currentTarget));
 $("#wnRate").addEventListener("click", () => { SFX.click(); S.rateAsked = true; save();
   showRate(() => g.plusPitch ? showPlus(g.i+1) : openLevel(g.i+1)); });
 $("#wnReplay").addEventListener("click", () => { SFX.click(); retry(g.i); });
@@ -2173,6 +2186,7 @@ $("#wnMap").addEventListener("click", () => { SFX.click(); showMap(); });
 if (/netlify\.app$/i.test(location.hostname)) document.documentElement.classList.add("hosted");
 fit(); syncToggles(); showHome(); renderAccount(); initAuth(); handlePaymentReturn();
 if (/[?&]review=1/.test(location.search)) showRate(null);
+if (/[?&]tea=1/.test(location.search)) { history.replaceState(null, "", location.pathname); startCheckout("tea", null, null); }
 requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); });
 })();
 </script>
