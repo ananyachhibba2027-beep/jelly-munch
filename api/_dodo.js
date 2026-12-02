@@ -15,6 +15,7 @@ const ITEMS = {
   plus_early: { name: "Jelly Munch Plus (early-bird)", lives: 5, plus: true, price: 9900,  desc: "Jelly Munch Plus at the 48-hour early-bird price" },
   refill:     { name: "Lives refill (full)",           refill: true,          price: 4900,  desc: "Instantly refill all your Jelly Munch lives" },
   unlim2h:    { name: "Unlimited lives 2h",            unlimMs: 2*3600*1000,  price: 7900,  desc: "Play Jelly Munch with unlimited lives for 2 hours" },
+  tea:        { name: "Iced tea for the maker",        tip: true,             price: 4900,  desc: "A thank-you iced tea for Ananya, who made Jelly Munch" },
   // Dodo rejects payments under 0.50 USD, so these old low prices are kept only to verify past payments.
   refill_old: { name: "Refill all lives", refill: true },
   unlim_old:  { name: "Unlimited lives (2 hours)", unlimMs: 2*3600*1000 },
